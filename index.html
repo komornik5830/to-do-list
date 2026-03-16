@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>To do List</title>
+
+<style>
+
+.completed{
+    text-decoration: line-through;
+    color: gray;
+}
+
+</style>
+
+</head>
+<body>
+
+<h2>To do List</h2>
+
+<input id="taskInput">
+<button onclick="addTask()">Add</button>
+
+<br><br>
+
+<button onclick="showAll()">All</button>
+<button onclick="showActive()">Active</button>
+<button onclick="showCompleted()">Completed</button>
+
+<ul id="taskList"></ul>
+
+<script>
+
+var tasks = []
+var filter = "all"
+
+function addTask(){
+
+    var input = document.getElementById("taskInput")
+    var text = input.value
+
+    if(text == ""){
+        return
+    }
+
+    var task = {
+        text: text,
+        completed: false
+    }
+
+    tasks.push(task)
+
+    input.value = ""
+
+    render()
+}
+
+function toggleTask(index){
+
+    if(tasks[index].completed == true){
+        tasks[index].completed = false
+    }else{
+        tasks[index].completed = true
+    }
+
+    render()
+}
+
+function deleteTask(index){
+
+    tasks.splice(index,1)
+
+    render()
+}
+
+function editTask(index){
+
+    var newText = prompt("Edit task:", tasks[index].text)
+
+    if(newText != null && newText != ""){
+        tasks[index].text = newText
+    }
+
+    render()
+}
+
+function showAll(){
+    filter = "all"
+    render()
+}
+
+function showActive(){
+    filter = "active"
+    render()
+}
+
+function showCompleted(){
+    filter = "completed"
+    render()
+}
+
+function render(){
+
+    var list = document.getElementById("taskList")
+
+    list.innerHTML = ""
+
+    for(var i = 0; i < tasks.length; i++){
+
+        var task = tasks[i]
+
+        var show = true
+
+        if(filter == "active"){
+            if(task.completed == true){
+                show = false
+            }
+        }
+
+        if(filter == "completed"){
+            if(task.completed == false){
+                show = false
+            }
+        }
+
+        if(show == true){
+
+            var li = document.createElement("li")
+
+            if(task.completed == true){
+                li.className = "completed"
+            }
+
+            var checkbox = document.createElement("input")
+            checkbox.type = "checkbox"
+            checkbox.checked = task.completed
+            checkbox.onclick = (function(index){
+                return function(){
+                    toggleTask(index)
+                }
+            })(i)
+
+            var span = document.createElement("span")
+            span.innerText = task.text
+
+            var editButton = document.createElement("button")
+            editButton.innerText = "Edit"
+            editButton.onclick = (function(index){
+                return function(){
+                    editTask(index)
+                }
+            })(i)
+
+            var deleteButton = document.createElement("button")
+            deleteButton.innerText = "Delete"
+            deleteButton.onclick = (function(index){
+                return function(){
+                    deleteTask(index)
+                }
+            })(i)
+
+            li.appendChild(checkbox)
+            li.appendChild(span)
+            li.appendChild(editButton)
+            li.appendChild(deleteButton)
+
+            list.appendChild(li)
+        }
+    }
+}
+
+</script>
+
+</body>
+</html>
